@@ -1,11 +1,12 @@
 from typing import List, Optional, Dict, Any, Literal
 from datetime import datetime
 from pydantic import BaseModel, EmailStr, Field, ConfigDict, model_validator, field_validator
+from backend.app.input_types import NormalizedName, NormalizedEmail, NormalizedRut
 
 # --- Auth & User Schemas (RF-015, RNF-005, RNF-006) ---
 class UserCreate(BaseModel):
-    nombre: str
-    correo: EmailStr
+    nombre: NormalizedName
+    correo: NormalizedEmail
     contrasena: str = Field(..., min_length=6)
     rol: Literal["docente", "ayudante"] = "docente"
 
@@ -17,7 +18,7 @@ class UserCreate(BaseModel):
         return value
 
 class UserLogin(BaseModel):
-    correo: EmailStr
+    correo: NormalizedEmail
     contrasena: str
 
 class UserOut(BaseModel):
@@ -54,14 +55,14 @@ class ParametrosConfig(BaseModel):
         return self
 
 class AsignaturaCreate(BaseModel):
-    nombre: str = Field(min_length=1, max_length=150)
-    periodo: str = Field(min_length=1, max_length=50)
+    nombre: NormalizedName = Field(min_length=1, max_length=150)
+    periodo: NormalizedName = Field(min_length=1, max_length=50)
     ano: int = Field(ge=2000, le=2200)
     parametros: Optional[ParametrosConfig] = None
 
 class AsignaturaUpdate(BaseModel):
-    nombre: Optional[str] = Field(default=None, min_length=1, max_length=150)
-    periodo: Optional[str] = Field(default=None, min_length=1, max_length=50)
+    nombre: Optional[NormalizedName] = Field(default=None, min_length=1, max_length=150)
+    periodo: Optional[NormalizedName] = Field(default=None, min_length=1, max_length=50)
     ano: Optional[int] = Field(default=None, ge=2000, le=2200)
     parametros: Optional[ParametrosConfig] = None
 
@@ -79,9 +80,9 @@ class AsignaturaOut(BaseModel):
 
 # --- Student Schemas (RF-002) ---
 class EstudianteCreate(BaseModel):
-    nombre: str
-    correo: EmailStr
-    rut: Optional[str] = None
+    nombre: NormalizedName
+    correo: NormalizedEmail
+    rut: Optional[NormalizedRut] = None
     asignatura_id: int
 
 class EstudianteOut(BaseModel):

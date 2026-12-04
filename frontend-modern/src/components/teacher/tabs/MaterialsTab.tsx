@@ -1,5 +1,7 @@
 "use client";
 
+import { useAppDialogs } from "@/components/AppDialogs";
+
 import type { FormEvent } from "react";
 import { BookOpen, Trash2, Upload } from "lucide-react";
 import { api } from "@/lib/api";
@@ -7,6 +9,7 @@ import { useDashboard, usePersistentState } from "../DashboardContext";
 import { Button, EmptyNote, FileInput, Hint, Input, Panel, SectionTitle } from "../ui";
 
 export default function MaterialsTab() {
+  const { confirm } = useAppDialogs();
   const { selectedEvalId, materials, setMaterials, setError, setSuccess } = useDashboard();
   const [title, setTitle] = usePersistentState("materials.title", "");
   const [file, setFile] = usePersistentState<File | null>("materials.file", null);
@@ -32,7 +35,7 @@ export default function MaterialsTab() {
   };
 
   const remove = async (materialId: number) => {
-    if (!selectedEvalId || !confirm("¿Eliminar este material?")) return;
+    if (!selectedEvalId || !(await confirm({ message: "¿Eliminar este material?" }))) return;
     try {
       await api.deleteMaterial(selectedEvalId, materialId);
       setSuccess("Material eliminado.");

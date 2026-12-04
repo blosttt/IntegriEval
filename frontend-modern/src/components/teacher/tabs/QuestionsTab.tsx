@@ -2,6 +2,7 @@
 
 import { Check, Edit, Mail, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useAppDialogs } from "@/components/AppDialogs";
 import { api } from "@/lib/api";
 import AddQuestionModal from "../AddQuestionModal";
 import AdaptiveEditor from "../AdaptiveEditor";
@@ -11,6 +12,8 @@ import { useDashboard, usePersistentState } from "../DashboardContext";
 import { Button, Field, Hint, Panel, Select, cx } from "../ui";
 
 export default function QuestionsTab() {
+  const { confirm } = useAppDialogs();
+  const [editingQuestion, setEditingQuestion] = useState<any>(null);
   const {
     selectedReport,
     selectedReportId,
@@ -95,46 +98,14 @@ export default function QuestionsTab() {
     }
   };
 
-  const editQuestion = async (question: any) => {
-    const text = window.prompt("Enunciado de la pregunta:", question.text);
-    if (!text) return;
-    if (question.type === 'open_ended') {
-      const criteria = window.prompt('Criterios de evaluación (solo docente):', question.grading_criteria);
-      if (!criteria?.trim()) return;
-      const reference = window.prompt('Respuesta de referencia (opcional, solo docente):', question.reference_answer);
-      if (reference === null) return;
-      try {
-        await api.updateQuestion(selectedReportId!, question.id, { text, type: 'open_ended', grading_criteria: criteria, reference_answer: reference });
-        setQuestionBank(await api.getQuestionBank(selectedReportId!));
-        setSuccess('Pregunta de desarrollo actualizada');
-      } catch (error: any) { setError(error.message); }
-      return;
-    }
-    const raw = window.prompt("Alternativas (lista JSON):", JSON.stringify(question.options));
-    if (!raw) return;
-    const answer = window.prompt(
-      "Letra de la alternativa correcta:",
-      String.fromCharCode(65 + Number(question.correct_answer)),
-    );
-    if (!answer) return;
-    try {
-      const options = JSON.parse(raw);
-      if (!Array.isArray(options) || options.some((v) => typeof v !== "string"))
-        throw new Error("Indique una lista de textos");
-      await api.updateQuestion(selectedReportId!, question.id, {
-        text,
-        options,
-        correct_answer: String(answer.trim().toUpperCase().charCodeAt(0) - 65),
-      });
-      setQuestionBank(await api.getQuestionBank(selectedReportId!));
-      setSuccess("Pregunta actualizada");
-    } catch (err: any) {
-      setError(err.message);
-    }
+  const saveEditedQuestion = async (data: any) => {
+    if (!selectedReportId || !editingQuestion) return;
+    await api.updateQuestion(selectedReportId, editingQuestion.id, data);
+    setQuestionBank(await api.getQuestionBank(selectedReportId));
   };
 
   const deleteQuestion = async (questionId: number) => {
-    if (!selectedReportId || !confirm("¿Eliminar pregunta del pool?")) return;
+    if (!selectedReportId || !(await confirm({ title: "Eliminar pregunta", message: "¿Eliminar esta pregunta del pool?", confirmLabel: "Eliminar", danger: true }))) return;
     try {
       await api.deleteQuestion(selectedReportId, questionId);
       setSuccess("Pregunta eliminada.");
@@ -264,7 +235,7 @@ export default function QuestionsTab() {
                     </div>
                   </div>
 
-                  <Button variant="link" className="p-1" title="Editar pregunta" disabled={drawing} onClick={() => editQuestion(q)}>
+                  <Button variant="link" className="p-1" title="Editar pregunta" disabled={drawing} onClick={() => setEditingQuestion(q)}>
                     <Edit className="h-4 w-4" />
                   </Button>
                   <Button
@@ -285,6 +256,7 @@ export default function QuestionsTab() {
 
       {questionBank?.questions?.some((question: any) => question.type === 'open_ended') && <DevelopmentReview key={questionBank.evaluation_id} evaluationId={questionBank.evaluation_id} onSaved={() => { if (selectedEvalId) void loadEvalSubData(selectedEvalId); }} />}
       {showAddModal && <AddQuestionModal onClose={() => setShowAddModal(false)} />}
+      {editingQuestion && <AddQuestionModal key={editingQuestion.id} scope="individual" question={editingQuestion} onSave={saveEditedQuestion} onClose={() => setEditingQuestion(null)} />}
     </div>
   );
 }

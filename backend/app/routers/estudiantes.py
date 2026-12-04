@@ -8,6 +8,7 @@ from backend.app.database import get_db
 from backend.app import models, schemas
 from backend.app.auth import get_current_user, check_course_access, check_roster_access
 from backend.app.audit import log_audit
+from backend.app.input_types import normalize_name, normalize_rut
 
 router = APIRouter(tags=["Estudiantes"])
 
@@ -124,9 +125,9 @@ async def upload_csv_estudiantes(
 
         seen_in_batch.add(raw_email)
         student = models.Estudiante(
-            nombre=raw_name,
+            nombre=normalize_name(raw_name),
             correo=raw_email,
-            rut=raw_rut,
+            rut=normalize_rut(raw_rut),
             asignatura_id=asignatura_id
         )
         db.add(student)

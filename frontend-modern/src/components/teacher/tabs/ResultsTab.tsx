@@ -1,6 +1,8 @@
 "use client";
 
 import { AlertTriangle, Users } from "lucide-react";
+import { useAppDialogs } from "@/components/AppDialogs";
+import { numericValue } from "@/lib/forms";
 import { api } from "@/lib/api";
 import { FlashAttempts } from '../FlashMvp';
 import { AssessmentReports } from "../AssessmentReport";
@@ -21,6 +23,7 @@ function StatCard({ label, value, tone = "text-fg" }: { label: string; value: st
 }
 
 export default function ResultsTab() {
+  const { prompt: promptDialog } = useAppDialogs();
   const {
     evalStats,
     reviewList,
@@ -36,17 +39,10 @@ export default function ResultsTab() {
 
   const overrideScore = async (reportId: number) => {
     const studentId = reports.find((r: any) => r.id === reportId)?.student_id;
-    const value = parseFloat(overrides[studentId] || "");
-    if (isNaN(value) || value < 0 || value > 1) {
-      setError("La nota debe ser un decimal entre 0.0 y 1.0 (ej. 0.85 = 85%)");
-      return;
-    }
     try {
-      const reason = window.prompt("Justificación pedagógica del logro final:");
-      if (!reason?.trim()) {
-        setError("Debe indicar una justificación pedagógica");
-        return;
-      }
+      const value = numericValue(overrides[studentId] || "", "Logro final", 0, 1);
+      const reason = await promptDialog({ title: "Confirmar logro final", message: `Registrarás un logro final de ${Math.round(value * 100)}%.`, label: "Justificación pedagógica", required: true, multiline: true, maxLength: 5000, confirmLabel: "Guardar calificación" });
+      if (reason === null) return;
       await api.updateReportScore(reportId, value, reason);
       setSuccess("Nota actualizada correctamente.");
       setOverrides((previous) => ({ ...previous, [studentId]: "" }));

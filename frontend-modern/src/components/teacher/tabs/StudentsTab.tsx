@@ -1,5 +1,7 @@
 "use client";
 
+import { useAppDialogs } from "@/components/AppDialogs";
+
 import type { FormEvent } from "react";
 import { Plus, Trash2, Upload, Users } from "lucide-react";
 import { api } from "@/lib/api";
@@ -17,6 +19,7 @@ import {
 } from "../ui";
 
 export default function StudentsTab() {
+  const { confirm } = useAppDialogs();
   const {
     isAssistant,
     students,
@@ -71,7 +74,7 @@ export default function StudentsTab() {
   };
 
   const deleteStudent = async (studentId: number) => {
-    if (!selectedCourseId || !confirm("¿Retirar este estudiante de la nómina activa del curso?")) return;
+    if (!selectedCourseId || !(await confirm({ message: "¿Retirar este estudiante de la nómina activa del curso?" }))) return;
     try {
       await api.deleteStudent(selectedCourseId, studentId);
       setSuccess("Estudiante eliminado.");
@@ -110,6 +113,8 @@ export default function StudentsTab() {
                 type="text"
                 required
                 placeholder="Nombre Completo"
+                name="nombre"
+                normalize="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />

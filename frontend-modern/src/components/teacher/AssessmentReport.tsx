@@ -1,5 +1,7 @@
 "use client";
 
+import { useAppDialogs } from "@/components/AppDialogs";
+
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { Banner, Button, Field, Hint, Input, Panel, Select, Textarea } from "./ui";
@@ -31,6 +33,7 @@ function Summary({ title, review }: { title: string; review: Review }) {
 }
 
 export default function AssessmentReport({ testId }: { testId: number }) {
+  const { confirm } = useAppDialogs();
   const [report, setReport] = useState<Report>();
   const [draft, setDraft] = useState<Finding[]>([]);
   const [verdict, setVerdict] = useState({ acuerdo: true, comentario: "" });
@@ -85,9 +88,9 @@ export default function AssessmentReport({ testId }: { testId: number }) {
         <Button type="button" disabled={busy || report.ia_generada} onClick={() => act(() => api.generateAssessmentReport(testId))}>
           {report.ia_generada ? "Reporte de IA generado" : busy ? "Procesando…" : "Generar reporte con Ollama"}
         </Button>
-        {!report.docente && <form className="space-y-3" onSubmit={e => {
+        {!report.docente && <form className="space-y-3" onSubmit={async e => {
           e.preventDefault();
-          if (window.confirm("¿Guardar la revisión independiente y habilitar el contraste con la IA?")) {
+          if ((await confirm({ message: "¿Guardar la revisión independiente y habilitar el contraste con la IA?" }))) {
             void act(() => api.saveAssessmentReview(testId, { criterios: draft }));
           }
         }}>

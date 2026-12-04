@@ -6,13 +6,14 @@ from backend.app import models, schemas
 from backend.app.auth import require_admin, hash_password
 from backend.app.database import get_db
 from backend.app.audit import log_audit
+from backend.app.input_types import NormalizedName, NormalizedEmail
 
 router = APIRouter(prefix="/api/admin", tags=["Administración académica"])
 
 
 class TeacherData(BaseModel):
-    nombre: str = Field(min_length=1, max_length=120)
-    correo: EmailStr
+    nombre: NormalizedName = Field(min_length=1, max_length=120)
+    correo: NormalizedEmail
     contrasena: Optional[str] = Field(default=None, min_length=6)
     active: bool = True
     rol: Optional[Literal["docente", "ayudante"]] = None

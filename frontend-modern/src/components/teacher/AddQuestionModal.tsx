@@ -1,16 +1,17 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { X } from "lucide-react";
 import { api } from "@/lib/api";
+import Dialog from "../Dialog";
 import { useDashboard, usePersistentState } from "./DashboardContext";
-import { Banner, Button, Field, Input, ModalFrame, Select, Textarea } from "./ui";
+import { Banner, Button, Field, Input, Select, Textarea } from "./ui";
 
-export default function AddQuestionModal({ onClose, onSave, question, criteriaNames }: {
+export default function AddQuestionModal({ onClose, onSave, question, criteriaNames, scope = "general" }: {
   onClose: () => void;
   onSave?: (data: any) => Promise<void>;
   question?: any;
   criteriaNames?: string[];
+  scope?: "general" | "individual";
 }) {
   const [criterion, setCriterion] = useState<string>(question?.seccion_origen || "");
   const [busy, setBusy] = useState(false);
@@ -29,15 +30,21 @@ export default function AddQuestionModal({ onClose, onSave, question, criteriaNa
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if ((!selectedReportId && !onSave) || !text || busy) return;
+    if ((!selectedReportId && !onSave) || busy) return;
     setBusy(true);
     setLocalError('');
     try {
+      const cleanText = text.trim();
+      const cleanOptions = options.map(option => option.trim());
+      if (!cleanText) throw new Error("Escribe el enunciado de la pregunta.");
+      if (type === "open_ended" && !criteria.trim()) throw new Error("Indica los criterios de evaluación de la respuesta.");
+      if (type === "multiple_choice" && (cleanOptions.length !== 4 || cleanOptions.some(option => !option))) throw new Error("Completa las cuatro alternativas.");
+      if (type === "multiple_choice" && new Set(cleanOptions).size !== cleanOptions.length) throw new Error("Las alternativas deben ser distintas.");
       const data = {
-        text,
+        text: cleanText,
         type,
         seccion_origen: criterion || null,
-        options: type === "multiple_choice" ? options : type === "true_false" ? ["Verdadero", "Falso"] : [],
+        options: type === "multiple_choice" ? cleanOptions : type === "true_false" ? ["Verdadero", "Falso"] : [],
         reference_answer: reference,
         grading_criteria: criteria,
         correct_answer: correct,
@@ -62,17 +69,13 @@ export default function AddQuestionModal({ onClose, onSave, question, criteriaNa
   };
 
   return (
-    <ModalFrame className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-bold text-fg">{question ? "Editar pregunta del pool general" : onSave ? "Agregar pregunta al pool general" : "Agregar Pregunta Personalizada al Pool"}</h3>
-        <Button variant="muted" disabled={busy} onClick={onClose}>
-          <X className="h-4 w-4" />
-        </Button>
-      </div>
+    <Dialog title={question ? `Editar pregunta del pool ${scope}` : onSave ? "Agregar pregunta al pool general" : "Agregar pregunta al pool individual"} onClose={() => { if (!busy) onClose(); }}>
+      <div className="p-6">
 
       <form onSubmit={submit} className="space-y-3">
         <Field label="Enunciado de la Pregunta">
           <Textarea
+            aria-label="Enunciado de la Pregunta"
             rows={2}
             required
             placeholder="¿Cuál fue el resultado obtenido en la sección 3.2?"
@@ -108,6 +111,7 @@ export default function AddQuestionModal({ onClose, onSave, question, criteriaNa
               <div key={i} className="flex items-center gap-2">
                 <span className="font-bold text-muted">{String.fromCharCode(65 + i)})</span>
                 <Input
+                  aria-label={`Alternativa ${String.fromCharCode(65 + i)}`}
                   density="sm"
                   type="text"
                   required
@@ -123,6 +127,7 @@ export default function AddQuestionModal({ onClose, onSave, question, criteriaNa
                 />
                 <input
                   type="radio"
+                  aria-label={`Marcar alternativa ${String.fromCharCode(65 + i)} como correcta`}
                   name="correct-ans"
                   checked={correct === String(i)}
                   onChange={() => setCorrect(String(i))}
@@ -159,10 +164,10 @@ export default function AddQuestionModal({ onClose, onSave, question, criteriaNa
 
         {type === "open_ended" && <div className="space-y-3">
           <Field label="Criterios de evaluación (solo docente)">
-            <Textarea rows={3} required maxLength={10000} value={criteria} onChange={e => setCriteria(e.target.value)} placeholder="Qué debe explicar el estudiante y cómo se asignará el puntaje." />
+            <Textarea aria-label="Criterios de evaluación (solo docente)" rows={3} required maxLength={10000} value={criteria} onChange={e => setCriteria(e.target.value)} placeholder="Qué debe explicar el estudiante y cómo se asignará el puntaje." />
           </Field>
           <Field label="Respuesta de referencia (opcional, solo docente)">
-            <Textarea rows={3} maxLength={10000} value={reference} onChange={e => setReference(e.target.value)} />
+            <Textarea aria-label="Respuesta de referencia (opcional, solo docente)" rows={3} maxLength={10000} value={reference} onChange={e => setReference(e.target.value)} />
           </Field>
           <p className="text-xs text-muted">El estudiante escribirá su respuesta. La corrección será manual, de 0 a 100 puntos. Cada pregunta tiene el mismo peso. Revisa que el tiempo por pregunta de la evaluación sea suficiente.</p>
         </div>}
@@ -172,6 +177,7 @@ export default function AddQuestionModal({ onClose, onSave, question, criteriaNa
           {busy ? 'Guardando…' : 'Guardar Pregunta'}
         </Button>
       </form>
-    </ModalFrame>
+      </div>
+    </Dialog>
   );
 }

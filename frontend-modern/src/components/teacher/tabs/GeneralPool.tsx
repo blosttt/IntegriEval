@@ -1,5 +1,7 @@
 "use client";
 
+import { useAppDialogs } from "@/components/AppDialogs";
+
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import AddQuestionModal from "../AddQuestionModal";
@@ -41,6 +43,7 @@ export default function GeneralPool({ evaluationId, count, readOnly, revision, o
   onDrawn: () => Promise<void>;
   onDrawing: (drawing: boolean) => void;
 }) {
+  const { confirm } = useAppDialogs();
   const [criteriaNames, setCriteriaNames] = useState<string[]>([]);
   const [questions, setQuestions] = useState<any[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
@@ -71,7 +74,7 @@ export default function GeneralPool({ evaluationId, count, readOnly, revision, o
   }, [evaluationId, revision]);
 
   const draw = async () => {
-    if (!window.confirm("¿Sortear las preguntas y reemplazar las selecciones de los estudiantes que aún no tienen un Flash Test despachado?")) return;
+    if (!(await confirm({ message: "¿Sortear las preguntas y reemplazar las selecciones de los estudiantes que aún no tienen un Flash Test despachado?" }))) return;
     setBusy(true);
     onDrawing(true);
     setError("");
@@ -85,7 +88,7 @@ export default function GeneralPool({ evaluationId, count, readOnly, revision, o
   };
 
   const remove = async (id: number) => {
-    if (!window.confirm("¿Eliminar la pregunta del pool general? Las copias ya asignadas se conservan.")) return;
+    if (!(await confirm({ message: "¿Eliminar la pregunta del pool general? Las copias ya asignadas se conservan." }))) return;
     setBusy(true);
     setError("");
     try {

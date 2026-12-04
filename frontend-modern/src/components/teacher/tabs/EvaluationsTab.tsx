@@ -38,12 +38,12 @@ export default function EvaluationsTab() {
         requires_rubric: creatingEval || selectedEval?.requires_rubric,
         prompt_rubric: evalForm.rubric,
         question_rigor: evalForm.rigor,
-        pool_size: Number(evalForm.poolSize),
-        flash_questions_count: Number(evalForm.flashCount),
-        time_per_question: Number(evalForm.time),
-        low_threshold: Number(evalForm.low),
-        high_threshold: Number(evalForm.high),
-        random_review_pct: Number(evalForm.randomPct),
+        pool_size: evalForm.poolSize,
+        flash_questions_count: evalForm.flashCount,
+        time_per_question: evalForm.time,
+        low_threshold: evalForm.low,
+        high_threshold: evalForm.high,
+        random_review_pct: evalForm.randomPct,
       });
       setSuccess(creatingEval ? "Evaluación creada." : "Evaluación actualizada.");
       setCreatingEval(false);
@@ -86,6 +86,7 @@ export default function EvaluationsTab() {
               type="text"
               required
               placeholder="ej. Informe Final de Investigación Interdisciplinaria"
+              normalize="text"
               value={evalForm.title}
               onChange={(e) => patchEvalForm({ title: e.target.value })}
             />
@@ -95,7 +96,6 @@ export default function EvaluationsTab() {
             <Textarea
               rows={4}
               placeholder="Describe los criterios de evaluación: metodología, conclusiones, profundidad técnica, uso de fuentes..."
-              data-tour="rubric"
               value={evalForm.rubric}
               onChange={(e) => patchEvalForm({ rubric: e.target.value })}
             />
@@ -113,17 +113,19 @@ export default function EvaluationsTab() {
             <Field label="Pool Total de Preguntas">
               <Input
                 type="number"
+                required min={10} max={30} step={1}
                 data-tour="question-settings"
                 value={evalForm.poolSize}
-                onChange={(e) => patchEvalForm({ poolSize: Number(e.target.value) })}
+                onChange={(e) => patchEvalForm({ poolSize: e.target.value })}
               />
             </Field>
 
             <Field label="Preguntas para el Flash Test">
               <Input
                 type="number"
+                required min={1} max={15} step={1}
                 value={evalForm.flashCount}
-                onChange={(e) => patchEvalForm({ flashCount: Number(e.target.value) })}
+                onChange={(e) => patchEvalForm({ flashCount: e.target.value })}
               />
             </Field>
           </div>
@@ -133,8 +135,9 @@ export default function EvaluationsTab() {
             <Field label="Tiempo por Pregunta (seg)">
               <Input
                 type="number"
+                required min={30} max={300} step={1}
                 value={evalForm.time}
-                onChange={(e) => patchEvalForm({ time: Number(e.target.value) })}
+                onChange={(e) => patchEvalForm({ time: e.target.value })}
               />
             </Field>
 
@@ -145,7 +148,7 @@ export default function EvaluationsTab() {
                 max="1"
                 step="0.05"
                 value={evalForm.low}
-                onChange={(e) => patchEvalForm({ low: Number(e.target.value) })}
+                onChange={(e) => patchEvalForm({ low: e.target.value })}
               />
             </Field>
 
@@ -156,7 +159,7 @@ export default function EvaluationsTab() {
                 max="1"
                 step="0.05"
                 value={evalForm.high}
-                onChange={(e) => patchEvalForm({ high: Number(e.target.value) })}
+                onChange={(e) => patchEvalForm({ high: e.target.value })}
               />
             </Field>
           </div>

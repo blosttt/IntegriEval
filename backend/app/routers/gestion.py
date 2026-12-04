@@ -7,14 +7,15 @@ from backend.app import models, schemas
 from backend.app.database import get_db
 from backend.app.auth import get_current_user, check_course_access, check_roster_access
 from backend.app.audit import log_audit
+from backend.app.input_types import NormalizedName, NormalizedEmail, NormalizedRut
 
 router = APIRouter(tags=["Gestión de asignaturas"])
 
 
 class StudentData(BaseModel):
-    nombre: str = Field(min_length=1, max_length=150)
-    correo: EmailStr
-    rut: Optional[str] = Field(default=None, max_length=20)
+    nombre: NormalizedName = Field(min_length=1, max_length=150)
+    correo: NormalizedEmail
+    rut: Optional[NormalizedRut] = Field(default=None, max_length=20)
 
 
 class AssistantData(BaseModel):

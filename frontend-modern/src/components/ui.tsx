@@ -1,3 +1,5 @@
+import type { Normalization } from "@/lib/forms";
+import NormalizedInput from "./NormalizedInput";
 import type {
   ButtonHTMLAttributes,
   HTMLAttributes,
@@ -134,6 +136,7 @@ type ControlExtras = {
   density?: Density;
   fill?: boolean;
   tone?: string;
+  normalize?: Normalization;
 };
 
 export function Input({
@@ -141,9 +144,11 @@ export function Input({
   fill = true,
   tone = "text-fg",
   className,
+  normalize,
+  onBlur,
   ...rest
 }: InputHTMLAttributes<HTMLInputElement> & ControlExtras) {
-  return <input className={cx(controlBase, tone, density[d], fill && "w-full", className)} {...rest} />;
+  return <NormalizedInput className={cx(controlBase, tone, density[d], fill && "w-full", className)} {...rest} normalize={normalize} onBlur={onBlur} />;
 }
 
 export function Select({
@@ -365,8 +370,8 @@ export function FormField({
   );
 }
 
-export function FormInput({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cx(formControlClasses, className)} {...rest} />;
+export function FormInput({ className, normalize, onBlur, ...rest }: InputHTMLAttributes<HTMLInputElement> & { normalize?: Normalization }) {
+  return <NormalizedInput className={cx(formControlClasses, className)} {...rest} normalize={normalize} onBlur={onBlur} />;
 }
 
 export function FormSelect({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {

@@ -61,7 +61,7 @@ export default function AssessmentSetup({ evaluationId, readOnly }: { evaluation
     });
   };
 
-  return <Panel className="lg:col-span-3">
+  return <Panel className="lg:col-span-3" data-tour="rubric">
     <h2 className="text-lg font-bold">Rúbrica, temas y materiales de la evaluación</h2>
     <Hint>Confirma los criterios y sus pesos. El informe y el Flash Test se podrán revisar con la misma rúbrica.</Hint>
     {error && <Banner tone="error" role="alert">{error}</Banner>}

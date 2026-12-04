@@ -1,5 +1,7 @@
 "use client";
 
+import { useAppDialogs } from "@/components/AppDialogs";
+
 import { useState } from "react";
 import { getToken, request } from "@/lib/api";
 import Dialog from "./Dialog";
@@ -14,6 +16,7 @@ export default function EvaluationOperations({
   evaluation: any;
   onChanged: () => void | Promise<void>;
 }) {
+  const { confirm } = useAppDialogs();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [mail, setMail] = useState<any[] | null>(null);
@@ -47,7 +50,7 @@ export default function EvaluationOperations({
   };
 
   const changeState = async (value: string) => {
-    if (!confirm(`¿Cambiar esta evaluación a «${value}»? Se conserva todo su historial.`)) return;
+    if (!(await confirm({ message: `¿Cambiar esta evaluación a «${value}»? Se conserva todo su historial.` }))) return;
     setBusy(true);
     setError("");
     try {

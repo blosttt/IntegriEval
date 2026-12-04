@@ -1,3 +1,4 @@
+import { normalizePayload, normalizeFormData, numericValue } from "./forms";
 // Recovered UI adapter for the corrected FastAPI backend.
 const BASE='/api';
 export const getApiBase=()=>BASE;
@@ -10,7 +11,8 @@ export const getTeacherContext=()=>{if(typeof window==='undefined'||!location.pa
 export function logout(){['token','role','name'].forEach(k=>localStorage.removeItem('integrieval_'+k));window.dispatchEvent(new Event('integryeval:session-changed'));}
 export async function request(path:string,method='GET',body?:any):Promise<any>{
  const token=getToken();const headers:Record<string,string>={};if(token)headers.Authorization='Bearer '+token;const form=body instanceof FormData;if(body&&!form)headers['Content-Type']='application/json';
- const r=await fetch(BASE+path,{method,headers,cache:'no-store',signal:method==='GET'?AbortSignal.timeout(15000):undefined,body:body?(form?body:JSON.stringify(body)):undefined});const d=await r.json().catch(()=>({}));
+ const payload = form ? normalizeFormData(body) : normalizePayload(body);
+ const r=await fetch(BASE+path,{method,headers,cache:'no-store',signal:method==='GET'?AbortSignal.timeout(15000):undefined,body:payload?(form?payload:JSON.stringify(payload)):undefined});const d=await r.json().catch(()=>({}));
  if(!r.ok){if((r.status===401||(path==='/auth/me'&&r.status===403))&&path!=='/auth/login'&&getToken()===token){logout();if(location.pathname!=='/'&&location.pathname!=='/login')location.assign('/#acceso');}const error=new Error(Array.isArray(d.detail)?d.detail.map((e:any)=>e.msg).join('; '):d.detail||'No se pudo completar la solicitud');Object.assign(error,{status:r.status});throw error;}return d;
 }
 const cp=(id:number)=>`/asignaturas/${id}`;
@@ -19,7 +21,13 @@ const scopes=new Map<number,{course:number,activity:number|null}>();
 const scope=(id:number)=>scopes.get(id)||{course:id,activity:null};
 const scoped=(id:number,path:string)=>cp(scope(id).course)+path+(scope(id).activity?'?actividad_id='+scope(id).activity:'');
 const evaluation=(a:any)=>{const id=a.id?-a.id:a.asignatura_id;scopes.set(id,{course:a.asignatura_id,activity:a.id||null});return {id,course_id:a.asignatura_id,estado:a.estado||'abierta',requires_rubric:!!a.parametros?.requiere_rubrica,title:a.titulo,prompt_rubric:a.parametros?.prompt_custom||'',question_rigor:a.parametros?.nivel_rigor||'medium',pool_size:a.parametros?.pool_size||15,flash_questions_count:a.parametros?.num_preguntas_test||5,time_per_question:a.parametros?.tiempo_test_segundos||60,low_threshold:(a.parametros?.umbral_coherencia??60)/100,high_threshold:(a.parametros?.umbral_ia??40)/100};};
-const evalData=(d:any)=>({titulo:d.title,parametros:{requiere_rubrica:!!d.requires_rubric,titulo_evaluacion:d.title,prompt_custom:d.prompt_rubric,nivel_rigor:({strict:'high',lax:'low'} as any)[d.question_rigor]||d.question_rigor,pool_size:d.pool_size,num_preguntas_test:d.flash_questions_count,tiempo_test_segundos:d.time_per_question,umbral_coherencia:d.low_threshold*100,umbral_ia:d.high_threshold*100}});
+const evalData=(d:any)=>{
+ const pool=numericValue(d.pool_size,'Tamaño del pool',10,30,true);
+ const count=numericValue(d.flash_questions_count,'Preguntas del test',1,15,true);
+ if(count>pool)throw new Error('Las preguntas del test no pueden superar el tamaño del pool.');
+ if(!d.title?.trim())throw new Error('Escribe el nombre de la evaluación.');
+ return {titulo:d.title,parametros:{requiere_rubrica:!!d.requires_rubric,titulo_evaluacion:d.title,prompt_custom:d.prompt_rubric,nivel_rigor:({strict:'high',lax:'low'} as any)[d.question_rigor]||d.question_rigor,pool_size:pool,num_preguntas_test:count,tiempo_test_segundos:numericValue(d.time_per_question,'Tiempo por pregunta',30,300,true),umbral_coherencia:numericValue(d.low_threshold,'Coherencia mínima',0,1)*100,umbral_ia:numericValue(d.high_threshold,'Umbral IA',0,1)*100}};
+};
 async function saveEvaluation(id:number,d:any){return evaluation(await request(cp(scope(id).course)+'/actividades/'+(scope(id).activity||0),'PUT',evalData(d)));}
 async function context(id:number){const w=await request(`/trabajos/${id}`);for(const c of await api.getCourses()){const student=(await api.getStudents(c.id)).find((s:any)=>s.id===w.estudiante_id);if(student){if(w.actividad_id)scopes.set(-w.actividad_id,{course:c.id,activity:w.actividad_id});return {w,student,course:c};}}throw new Error('Informe no accesible');}
 async function reports(id:number){const [works,p,mail]=await Promise.all([request(scoped(id,'/trabajos')),request(scoped(id,'/panel')),request(cp(scope(id).course)+'/correos')]);return works.map((w:any)=>{const s=p.estudiantes.find((s:any)=>s.estudiante_id===w.estudiante_id);return {...w,course_id:scope(id).course,evaluation_id:id,student_id:w.estudiante_id,student_name:s?.estudiante_nombre,student_email:s?.estudiante_correo,analysis_engine:w.evaluacion?.desglose?.motor_analisis||'histórico',analysis_fallback:!!w.evaluacion?.desglose?.fallback_ia,analysis_status:({analizado:'completed',error:'error',cargado:'pending'} as any)[w.estado]||'pending',ai_score_percentage:s?.pct_logro==null?null:s.pct_logro/100,ai_detected_percentage:s?.pct_ia==null?null:s.pct_ia/100,final_score_percentage:s?.pct_logro_final==null?null:s.pct_logro_final/100,flash_completed:s?.flash_test_estado==='completado',flash_test_id:s?.flash_test_id,development_pending:!!s?.desarrollo_pendiente,flash_email_sent:mail.some((m:any)=>m.purpose==='flash'&&m.reference_id===s?.flash_test_id&&m.status==='sent'),flash_token:s?.flash_test_token,flash_score:s?.puntaje_flash==null?null:s.puntaje_flash/100};});}

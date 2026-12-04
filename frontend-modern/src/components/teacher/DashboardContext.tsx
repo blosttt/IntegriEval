@@ -19,12 +19,12 @@ export type EvalForm = {
   title: string;
   rubric: string;
   rigor: string;
-  poolSize: number;
-  flashCount: number;
-  time: number;
-  low: number;
-  high: number;
-  randomPct: number;
+  poolSize: number | string;
+  flashCount: number | string;
+  time: number | string;
+  low: number | string;
+  high: number | string;
+  randomPct: number | string;
 };
 
 const initialEvalForm: EvalForm = {
