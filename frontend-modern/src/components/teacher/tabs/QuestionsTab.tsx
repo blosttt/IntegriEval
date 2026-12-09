@@ -118,7 +118,7 @@ export default function QuestionsTab() {
 
   return (
     <div className="space-y-6">
-      {selectedEvalId && selectedEval && <GeneralPool key={selectedEvalId}
+      {selectedEvalId && selectedEval && <GeneralPool key={`general-pool-${selectedEvalId}`}
         evaluationId={selectedEvalId} count={flashCount} readOnly={selectedEval.estado !== "abierta"}
         revision={assignmentRevision} onDrawing={setDrawing}
         onDrawn={async () => { if (selectedReportId && currentReport) await chooseReport(selectedReportId); }} />}
@@ -171,7 +171,7 @@ export default function QuestionsTab() {
       </Panel>
 
       {currentReport && questionBank?.questions?.length > 0 && !selectedReport?.flash_token &&
-        <AdaptiveEditor key={questionBank.evaluation_id} evaluationId={questionBank.evaluation_id}
+        <AdaptiveEditor key={`adaptive-editor-${questionBank.evaluation_id}`} evaluationId={questionBank.evaluation_id}
           questions={questionBank.questions} selected={selectedQIds} />}
       {!questionBank || questionBank.questions.length === 0 ? (
         <Panel size="xl" stack={false} className="text-center text-xs text-muted">
@@ -254,7 +254,7 @@ export default function QuestionsTab() {
         </div>
       )}
 
-      {questionBank?.questions?.some((question: any) => question.type === 'open_ended') && <DevelopmentReview key={questionBank.evaluation_id} evaluationId={questionBank.evaluation_id} onSaved={() => { if (selectedEvalId) void loadEvalSubData(selectedEvalId); }} />}
+      {questionBank?.questions?.some((question: any) => question.type === 'open_ended') && <DevelopmentReview key={`development-review-${questionBank.evaluation_id}`} evaluationId={questionBank.evaluation_id} onSaved={() => { if (selectedEvalId) void loadEvalSubData(selectedEvalId); }} />}
       {showAddModal && <AddQuestionModal onClose={() => setShowAddModal(false)} />}
       {editingQuestion && <AddQuestionModal key={editingQuestion.id} scope="individual" question={editingQuestion} onSave={saveEditedQuestion} onClose={() => setEditingQuestion(null)} />}
     </div>

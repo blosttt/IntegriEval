@@ -54,9 +54,9 @@ export default function ResultsTab() {
 
   return (
     <div className="space-y-6">
-      {selectedEvalId && selectedEval && <FlashAttempts key={selectedEvalId} id={selectedEvalId}
+      {selectedEvalId && selectedEval && <FlashAttempts key={`flash-attempts-${selectedEvalId}`} id={selectedEvalId}
         readOnly={selectedEval.estado !== "abierta"} onChanged={() => { void loadEvalSubData(selectedEvalId); }} />}
-      <AssessmentReports key={selectedEvalId} reports={reports} />
+      <AssessmentReports key={`assessment-reports-${selectedEvalId}`} reports={reports} />
       {reports.filter(report => report.development_pending && report.evaluacion?.id).map(report => <DevelopmentReview key={report.id} evaluationId={report.evaluacion.id} onSaved={() => { if (selectedEvalId) void loadEvalSubData(selectedEvalId); }} />)}
       {evalStats && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">

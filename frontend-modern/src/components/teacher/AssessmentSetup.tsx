@@ -77,21 +77,21 @@ export default function AssessmentSetup({ evaluationId, readOnly }: { evaluation
             {templates.map(item => <option key={item.nombre}>{item.nombre}</option>)}
           </Select></Field>
           <Field label="Nombre de la plantilla"><Input maxLength={120} value={templateName} onChange={e => setTemplateName(e.target.value)} /></Field>
-          <Button type="button" variant="outline" disabled={!templateName.trim()} onClick={() => void update(async () => {
+          <Button size="field" type="button" variant="outline" disabled={!templateName.trim()} onClick={() => void update(async () => {
             const item = await api.saveRubricTemplate(evaluationId, { nombre: templateName, criterios: data.criterios });
             setTemplates(previous => [...previous, item]);
             setTemplateName("");
             setMessage("Plantilla guardada para otras evaluaciones del curso.");
           })}>Guardar como plantilla</Button>
         </div>
-        <Field label="Temas que se evaluarán"><Textarea required maxLength={4000} value={data.temas} onChange={e => setData({ ...data, temas: e.target.value })} /></Field>
+        <Field label="Temas que se evaluarán"><Textarea required maxLength={4000} size="long" value={data.temas} onChange={e => setData({ ...data, temas: e.target.value })} /></Field>
         {data.criterios.map((row, index) => <div key={index} className="grid gap-2 rounded-control border border-line p-3 md:grid-cols-[1fr_2fr_110px_auto]">
           <Field label="Criterio"><Input required maxLength={100} value={row.nombre} onChange={e => change(index, { nombre: e.target.value })} /></Field>
-          <Field label="Qué se evalúa"><Textarea required maxLength={1000} rows={2} value={row.descripcion} onChange={e => change(index, { descripcion: e.target.value })} /></Field>
+          <Field label="Qué se evalúa"><Textarea required maxLength={1000} size="line" value={row.descripcion} onChange={e => change(index, { descripcion: e.target.value })} /></Field>
           <Field label="Peso (%)"><Input required type="number" min={1} max={100} value={row.peso || ""} onChange={e => change(index, { peso: Number(e.target.value) })} /></Field>
-          <Button type="button" variant="outline" disabled={data.criterios.length === 1} onClick={() => setData({ ...data, criterios: data.criterios.filter((_, i) => i !== index) })}>Quitar</Button>
+          <Button size="field" className="self-end" type="button" variant="outline" disabled={data.criterios.length === 1} onClick={() => setData({ ...data, criterios: data.criterios.filter((_, i) => i !== index) })}>Quitar</Button>
         </div>)}
-        <Button type="button" variant="outline" disabled={data.criterios.length >= 10} onClick={() => setData({ ...data, criterios: [...data.criterios, { nombre: "", descripcion: "", peso: 0 }] })}>Agregar criterio</Button>
+        <Button size="field" type="button" variant="outline" disabled={data.criterios.length >= 10} onClick={() => setData({ ...data, criterios: [...data.criterios, { nombre: "", descripcion: "", peso: 0 }] })}>Agregar criterio</Button>
         <Field label="Documento de rúbrica (opcional)">
           <Select value={data.rubrica_id ?? ""} onChange={e => setData({ ...data, rubrica_id: Number(e.target.value) || null })}>
             <option value="">Usar los criterios ingresados</option>
@@ -110,9 +110,9 @@ export default function AssessmentSetup({ evaluationId, readOnly }: { evaluation
             <option value="rubrica">Rúbrica</option><option value="clase">Material de clase</option><option value="semestre">Material del semestre</option>
           </Select></Field>
           <Field label="PDF, Markdown o texto"><Input type="file" accept=".pdf,.md,.markdown,.txt" onChange={e => setFile(e.target.files?.[0])} /></Field>
-          <Button type="button" variant="outline" disabled={!file} onClick={upload}>Cargar material</Button>
+          <Button size="field" type="button" variant="outline" disabled={!file} onClick={upload}>Cargar material</Button>
         </div>
-        <Button type="submit">Guardar preparación</Button>
+        <Button size="field" type="submit">Guardar preparación</Button>
         {data.version && <Hint>Rúbrica guardada · versión {data.version}</Hint>}
       </fieldset>
     </form>

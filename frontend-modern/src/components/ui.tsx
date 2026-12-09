@@ -132,6 +132,16 @@ const density: Record<Density, string> = {
 const controlBase =
   "border border-line bg-raised focus:border-brand focus:outline-2 focus:outline-brand/30";
 
+const fieldHeight = "h-[var(--ie-field-h)]";
+
+type TextareaSize = "line" | "short" | "long";
+
+const textareaHeights: Record<TextareaSize, string> = {
+  line: "h-[var(--ie-field-h)]",
+  short: "h-[var(--ie-area-short-h)]",
+  long: "h-[var(--ie-area-long-h)]",
+};
+
 type ControlExtras = {
   density?: Density;
   fill?: boolean;
@@ -148,7 +158,7 @@ export function Input({
   onBlur,
   ...rest
 }: InputHTMLAttributes<HTMLInputElement> & ControlExtras) {
-  return <NormalizedInput className={cx(controlBase, tone, density[d], fill && "w-full", className)} {...rest} normalize={normalize} onBlur={onBlur} />;
+  return <NormalizedInput className={cx(controlBase, tone, density[d], d === "md" && fieldHeight, fill && "w-full", className)} {...rest} normalize={normalize} onBlur={onBlur} />;
 }
 
 export function Select({
@@ -160,7 +170,7 @@ export function Select({
   ...rest
 }: SelectHTMLAttributes<HTMLSelectElement> & ControlExtras) {
   return (
-    <select className={cx(controlBase, tone, density[d], fill && "w-full", className)} {...rest}>
+    <select className={cx(controlBase, tone, density[d], d === "md" && fieldHeight, fill && "w-full", className)} {...rest}>
       {children}
     </select>
   );
@@ -170,11 +180,12 @@ export function Textarea({
   density: d = "md",
   fill = true,
   tone = "text-fg",
+  size = "short",
   className,
   ...rest
-}: TextareaHTMLAttributes<HTMLTextAreaElement> & ControlExtras) {
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & ControlExtras & { size?: TextareaSize }) {
   return (
-    <textarea className={cx(controlBase, tone, density[d], fill && "w-full", className)} {...rest} />
+    <textarea className={cx(controlBase, tone, density[d], d === "md" && textareaHeights[size], "resize-y", fill && "w-full", className)} {...rest} />
   );
 }
 
@@ -232,7 +243,8 @@ type ButtonSize =
   | "classic"
   | "classicWide"
   | "hero"
-  | "walk";
+  | "walk"
+  | "field";
 
 const classicBase = "cursor-pointer gap-2 rounded-md border font-semibold leading-[1.4] no-underline disabled:opacity-45";
 const classicFocus =
@@ -250,6 +262,7 @@ const sizes: Record<ButtonSize, string> = {
   classicWide: `${classicBase} ${classicFocus} w-full p-3 text-[13px]`,
   hero: `${classicBase} ${classicFocus} min-w-[174px] px-6 py-3 text-[13px]`,
   walk: `${classicBase} ${classicFocus} px-3 py-[9px] text-xs`,
+  field: "h-[var(--ie-field-h)] gap-1.5 rounded-control border px-4 text-xs font-semibold disabled:opacity-50",
 };
 
 export const buttonClasses = (
@@ -371,12 +384,12 @@ export function FormField({
 }
 
 export function FormInput({ className, normalize, onBlur, ...rest }: InputHTMLAttributes<HTMLInputElement> & { normalize?: Normalization }) {
-  return <NormalizedInput className={cx(formControlClasses, className)} {...rest} normalize={normalize} onBlur={onBlur} />;
+  return <NormalizedInput className={cx(formControlClasses, fieldHeight, className)} {...rest} normalize={normalize} onBlur={onBlur} />;
 }
 
 export function FormSelect({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cx(formControlClasses, className)} {...rest}>
+    <select className={cx(formControlClasses, fieldHeight, className)} {...rest}>
       {children}
     </select>
   );

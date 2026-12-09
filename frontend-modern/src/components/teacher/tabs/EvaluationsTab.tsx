@@ -68,8 +68,8 @@ export default function EvaluationsTab() {
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      {!creatingEval && selectedEvalId && selectedEval && <FlashWindow key={selectedEvalId} id={selectedEvalId} readOnly={selectedEval.estado !== "abierta"} />}
-      {!creatingEval && selectedEvalId && selectedEval && <AssessmentSetup key={selectedEvalId}
+      {!creatingEval && selectedEvalId && selectedEval && <FlashWindow key={`flash-window-${selectedEvalId}`} id={selectedEvalId} readOnly={selectedEval.estado !== "abierta"} />}
+      {!creatingEval && selectedEvalId && selectedEval && <AssessmentSetup key={`assessment-setup-${selectedEvalId}`}
         evaluationId={selectedEvalId} readOnly={selectedEval.estado !== "abierta"} />}
       <Panel size="lg" className="lg:col-span-2">
         <SectionTitle icon={Sliders}>
